@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WOLFLIX Dashboard: The Batman - Simple Present vs Present Continuous</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&family=Inter:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #000000 0%, #1a1a1a 20%, #000000 40%, #0d0d0d 60%, #000000 100%);
+            min-height: 100vh;
+            color: white;
+            overflow-x: hidden;
+        }
+        
+        .gotham-glass {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 
+                        inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                        0 0 40px rgba(229, 9, 20, 0.1);
+        }
+        
+        .batman-gradient {
+            background: linear-gradient(135deg, #1f1f1f 0%, #E50914 50%, #000000 100%);
+        }
+        
+        .gotham-shadow {
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.9), 
+                        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        }
+        
+        .card-reveal {
+            opacity: 0;
+            transform: translateY(60px) rotateX(15deg);
+            transition: all 1s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        
+        .card-reveal.revealed {
+            opacity: 1;
+            transform: translateY(0) rotateX(0deg);
+        }
+        
+        .exercise-card {
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(30px);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 32px;
+            margin: 24px 0;
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .exercise-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(229, 9, 20, 0.05) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.6s ease;
+        }
+        
+        .exercise-card:hover::before {
+            opacity: 1;
+        }
+        
+        .exercise-card:hover {
+            transform: translateY(-15px) scale(1.02);
+            border-color: rgba(229, 9, 20, 0.3);
+            box-shadow: 0 50px 100px rgba(0, 0, 0, 0.8),
+                        0 0 60px rgba(229, 9, 20, 0.2);
+        }
+        
+        .batman-option {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            color: white;
+            padding: 18px 24px;
+            border-radius: 16px;
+            width: 100%;
+            margin: 12px 0;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            font-weight: 500;
+            font-size: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .batman-option::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(229, 9, 20, 0.2), transparent);
+            transition: left 0.6s ease;
+        }
+        
+        .batman-option:hover::after {
+            left: 100%;
+        }
+        
+        .batman-option:hover {
+            border-color: #E50914;
+            transform: translateY(-6px);
+            box-shadow: 0 20px 40px rgba(229, 9, 20, 0.3);
+            background: rgba(229, 9, 20, 0.1);
+        }
+        
+        .correct-answer {
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.2), rgba(22, 163, 74, 0.1)) !important;
+            border-color: #22c55e !important;
+            box-shadow: 0 0 40px rgba(34, 197, 94, 0.4) !important;
+            animation: batmanCorrect 1.2s ease-out;
+        }
+        
+        .incorrect-answer {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(220, 38, 38, 0.1)) !important;
+            border-color: #ef4444 !important;
+            box-shadow: 0 0 40px rgba(239, 68, 68, 0.4) !important;
+            animation: batmanShake 0.6s ease-out;
+        }
+        
+        @keyframes batmanCorrect {
+            0% { transform: scale(1); }
+            30% { transform: scale(1.08); }
+            60% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes batmanShake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-4px); }
+            80% { transform: translateX(4px); }
+        }
+        
+        .gotham-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .bat-particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(229, 9, 20, 0.3);
+            border-radius: 50%;
+            animation: gothamFloat 25s infinite linear;
+        }
+        
+        @keyframes gothamFloat {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            5% { opacity: 0.8; }
+            95% { opacity: 0.8; }
+            100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+        }
+        
+        .batman-quote {
+            background: linear-gradient(135deg, rgba(229, 9, 20, 0.1), rgba(31, 31, 31, 0.3));
+            animation: darkPulse 15s infinite;
+        }
+        
+        @keyframes darkPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.85; }
+        }
+        
+        .vengeance-badge {
+            background: linear-gradient(45deg, #dc2626, #991b1b);
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 13px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+        
+        .fear-badge {
+            background: linear-gradient(45deg, #374151, #1f2937);
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 13px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Gotham Particles -->
+    <div class="gotham-particles" id="gothamParticles"></div>
+
+    <!-- Header -->
+    <header class="gotham-glass mx-6 mt-6 p-10">
+        <div class="flex flex-col md:flex-row justify-between items-center">
+            <div class="text-center md:text-left mb-6 md:mb-0">
+                <h1 class="text-6xl font-bold font-montserrat mb-4">WOLF<span class="text-red-500">FLIX</span></h1>
+                <p class="text-gray-300 font-space-mono text-xl tracking-wider">GOTHAM GRAMMAR LABORATORY</p>
+            </div>
+            <div class="text-center md:text-right">
+                <h2 class="text-4xl font-semibold mb-4">The Batman</h2>
+                <div class="flex flex-wrap justify-center md:justify-end gap-4">
+                    <span class="vengeance-badge">B1 LEVEL</span>
+                    <span class="fear-badge">PRESENT TENSES</span>
+                    <span class="px-4 py-2 bg-gray-800 rounded-full text-sm font-bold">VENGEANCE</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Gotham Stats -->
+    <div class="mx-6 mt-10 grid grid-cols-2 md:grid-cols-4 gap-8">
+        <div class="gotham-glass p-8 text-center gotham-shadow">
+            <div class="text-5xl font-bold batman-gradient bg-clip-text text-transparent mb-3" id="totalScore">0</div>
+            <div class="text-sm text-gray-400 uppercase tracking-widest font-space-mono">Score</div>
+        </div>
+        <div class="gotham-glass p-8 text-center gotham-shadow">
+            <div class="text-5xl font-bold text-green-400 mb-3" id="correctAnswers">0</div>
+            <div class="text-sm text-gray-400 uppercase tracking-widest font-space-mono">Correct</div>
+        </div>
+        <div class="gotham-glass p-8 text-center gotham-shadow">
+            <div class="text-5xl font-bold text-yellow-400 mb-3" id="currentStreak">0</div>
+            <div class="text-sm text-gray-400 uppercase tracking-widest font-space-mono">Streak</div>
+        </div>
+        <div class="gotham-glass p-8 text-center gotham-shadow">
+            <div class="text-2xl font-bold text-red-400 mb-3" id="currentLevel">Citizen</div>
+            <div class="text-sm text-gray-400 uppercase tracking-widest font-space-mono">Status</div>
+        </div>
+    </div>
+
+    <!-- Batman Quote -->
+    <div class="mx-6 mt-10 gotham-glass p-10 text-center batman-quote">
+        <div class="text-8xl mb-6">🦇</div>
+        <p class="text-3xl italic mb-6 font-light" id="batmanQuote">"I am vengeance. I am the night. I am Batman."</p>
+        <p class="text-sm text-gray-400 font-space-mono tracking-wider">- THE BATMAN</p>
+    </div>
+
+    <!-- Grammar Challenge -->
+    <div class="mx-6 mt-10 gotham-glass p-10">
+        <div class="text-center mb-12">
+            <div class="text-8xl mb-6">⚡</div>
+            <h2 class="text-5xl font-bold font-montserrat mb-6">Gotham Grammar Challenge</h2>
+            <p class="text-2xl text-gray-300 mb-6">Master the difference: Habits vs Actions in Progress</p>
+            <div class="flex flex-wrap justify-center gap-4 mt-6">
+                <span class="bg-blue-600/20 px-6 py-3 rounded-full text-sm font-bold">Simple Present = Habits/Facts</span>
+                <span class="bg-purple-600/20 px-6 py-3 rounded-full text-sm font-bold">Present Continuous = Now/Temporary</span>
+            </div>
+        </div>
+        
+        <div id="exerciseContainer" class="space-y-12">
+            <!-- Cards will appear here progressively -->
+        </div>
+        
+        <div class="text-center mt-16">
+            <button onclick="startGothamChallenge()" id="startBtn" class="batman-gradient px-16 py-6 rounded-full text-2xl font-bold hover:scale-110 transition-all duration-500 shadow-2xl">
+                🦇 Enter Gotham Challenge
+            </button>
+        </div>
+    </div>
+
+    <!-- Classroom Vengeance Section -->
+    <div class="mx-6 mt-10 gotham-glass p-10 hidden" id="classroomSection">
+        <div class="text-center mb-12">
+            <div class="text-8xl mb-6">🏛️</div>
+            <h2 class="text-5xl font-bold font-montserrat mb-6 text-red-500">Gotham Classroom</h2>
+            <p class="text-2xl text-gray-300">Perfect for dark discussions with your students!</p>
+        </div>
+        
+        <div id="discussionQuestions" class="space-y-10">
+            <!-- Discussion questions will appear here -->
+        </div>
+    </div>
+
+    <script>
+        let gameState = {
+            score: 0,
+            correct: 0,
+            total: 0,
+            streak: 0,
+            level: 'Citizen',
+            currentCard: 0
+        };
+
+        // Batman Quotes
+        const batmanQuotes = [
+            "I am vengeance. I am the night. I am Batman.",
+            "Fear is a tool. When that light hits the sky, it's not just a call.",
+            "It's not who I am underneath, but what I do that defines me.",
+            "Sometimes the truth isn't good enough. Sometimes people deserve more.",
+            "A hero can be anyone, even a man doing something as simple as putting a coat around a young boy's shoulders.",
+            "The night is darkest just before the dawn."
+        ];
+
+        // Grammar Exercises - B1 Level Batman Theme
+        const exercises = [
+            {
+                question: "Batman _____ Gotham City every night.",
+                options: ["is protecting", "protects", "protected"],
+                correct: 1,
+                explanation: "Simple Present - habitual action (every night)"
+            },
+            {
+                question: "Right now, he _____ through the dark streets.",
+                options: ["walks", "walked", "is walking"],
+                correct: 2,
+                explanation: "Present Continuous - action happening now"
+            },
+            {
+                question: "The Riddler _____ puzzles for Batman to solve.",
+                options: ["is always leaving", "always leaves", "always left"],
+                correct: 1,
+                explanation: "Simple Present - repeated action (always)"
+            },
+            {
+                question: "At this moment, Commissioner Gordon _____ for Batman's help.",
+                options: ["waits", "is waiting", "waited"],
+                correct: 1,
+                explanation: "Present Continuous - temporary action (at this moment)"
+            },
+            {
+                question: "Bruce Wayne _____ a double life as Batman.",
+                options: ["is living", "lives", "lived"],
+                correct: 1,
+                explanation: "Simple Present - permanent situation"
+            },
+            {
+                question: "Look! The Bat-Signal _____ in the sky right now.",
+                options: ["shines", "is shining", "shined"],
+                correct: 1,
+                explanation: "Present Continuous - action happening now (Look!)"
+            },
+            {
+                question: "Batman _____ criminals to justice regularly.",
+                options: ["is bringing", "brings", "brought"],
+                correct: 1,
+                explanation: "Simple Present - regular activity"
+            },
+            {
+                question: "Currently, Gotham _____ through difficult times.",
+                options: ["goes", "is going", "went"],
+                correct: 1,
+                explanation: "Present Continuous - temporary situation (currently)"
+            },
+            {
+                question: "The Dark Knight _____ fear as his weapon.",
+                options: ["is using", "uses", "used"],
+                correct: 1,
+                explanation: "Simple Present - general truth about Batman"
+            },
+            {
+                question: "Tonight, Batman _____ a dangerous mission.",
+                options: ["plans", "is planning", "planned"],
+                correct: 1,
+                explanation: "Present Continuous - specific time (tonight)"
+            }
+        ];
+
+        // Classroom Discussion Questions
+        const discussionQuestions = [
+            {
+                question: "What do you do every day to help others?",
+                starter: "Every day, I... I usually... I always try to...",
+                icon: "🦸‍♂️"
+            },
+            {
+                question: "What are you working on improving in your life right now?",
+                starter: "Currently, I am... I am trying to... These days, I am...",
+                icon: "💪"
+            },
+            {
+                question: "How do you usually handle fear or difficult situations?",
+                starter: "When I feel scared, I... I usually... I always...",
+                icon: "😨"
+            },
+            {
+                question: "What is happening in your city that worries you?",
+                starter: "Right now, my city is... People are... The government is...",
+                icon: "🏙️"
+            },
+            {
+                question: "What kind of person are you becoming?",
+                starter: "I am becoming... I am learning... I am growing...",
+                icon: "🌟"
+            }
+        ];
+
+        // Initialize Dashboard
+        function initDashboard() {
+            createGothamParticles();
+            rotateBatmanQuotes();
+        }
+
+        // Create Gotham particles
+        function createGothamParticles() {
+            const container = document.getElementById('gothamParticles');
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'bat-particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 25 + 's';
+                particle.style.animationDuration = (25 + Math.random() * 15) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        // Start Gotham Challenge
+        function startGothamChallenge() {
+            document.getElementById('startBtn').style.display = 'none';
+            revealNextCard();
+        }
+
+        // Reveal cards progressively
+        function revealNextCard() {
+            if (gameState.currentCard < exercises.length) {
+                const exercise = exercises[gameState.currentCard];
+                const container = document.getElementById('exerciseContainer');
+                
+                const cardDiv = document.createElement('div');
+                cardDiv.className = 'exercise-card card-reveal';
+                cardDiv.innerHTML = `
+                    <div class="text-center mb-8">
+                        <div class="inline-flex items-center justify-center w-20 h-20 batman-gradient rounded-full text-3xl font-bold mb-6 shadow-2xl">
+                            ${gameState.currentCard + 1}
+                        </div>
+                        <h3 class="text-3xl font-semibold mb-6 text-gray-100">${exercise.question}</h3>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        ${exercise.options.map((option, index) => 
+                            `<button onclick="checkBatmanAnswer(${gameState.currentCard}, ${index})" 
+                             class="batman-option">
+                                ${String.fromCharCode(65 + index)}) ${option}
+                             </button>`
+                        ).join('')}
+                    </div>
+                    
+                    <div class="feedback mt-8 hidden"></div>
+                `;
+                
+                container.appendChild(cardDiv);
+                
+                // Reveal with dramatic delay
+                setTimeout(() => {
+                    cardDiv.classList.add('revealed');
+                }, 300);
+                
+                gameState.currentCard++;
+            } else {
+                // Show classroom section
+                setTimeout(() => {
+                    document.getElementById('classroomSection').classList.remove('hidden');
+                    loadGothamDiscussion();
+                }, 2000);
+            }
+        }
+
+        // Check Batman answer
+        function checkBatmanAnswer(exerciseIndex, selectedOption) {
+            const exercise = exercises[exerciseIndex];
+            const cards = document.querySelectorAll('.exercise-card');
+            const currentCard = cards[exerciseIndex];
+            const buttons = currentCard.querySelectorAll('.batman-option');
+            const feedback = currentCard.querySelector('.feedback');
+            
+            gameState.total++;
+            
+            buttons.forEach((btn, index) => {
+                btn.disabled = true;
+                btn.style.cursor = 'not-allowed';
+                if (index === exercise.correct) {
+                    btn.classList.add('correct-answer');
+                } else if (index === selectedOption && index !== exercise.correct) {
+                    btn.classList.add('incorrect-answer');
+                }
+            });
+            
+            if (selectedOption === exercise.correct) {
+                gameState.correct++;
+                gameState.streak++;
+                gameState.score += 20 + (gameState.streak * 8);
+                
+                feedback.innerHTML = `
+                    <div class="bg-green-900/50 border-2 border-green-500 rounded-2xl p-8 text-center">
+                        <div class="text-6xl mb-4">🦇</div>
+                        <p class="text-green-400 font-bold text-2xl mb-4">Justice Served!</p>
+                        <p class="text-lg text-gray-200 mb-4">${exercise.explanation}</p>
+                        <p class="text-sm text-green-300">+${20 + (gameState.streak * 8)} points • Streak: ${gameState.streak}</p>
+                    </div>
+                `;
+            } else {
+                gameState.streak = 0;
+                feedback.innerHTML = `
+                    <div class="bg-red-900/50 border-2 border-red-500 rounded-2xl p-8 text-center">
+                        <div class="text-6xl mb-4">⚡</div>
+                        <p class="text-red-400 font-bold text-2xl mb-4">Not This Time!</p>
+                        <p class="text-xl text-white mb-4">Correct: <strong>${exercise.options[exercise.correct]}</strong></p>
+                        <p class="text-lg text-gray-300">${exercise.explanation}</p>
+                    </div>
+                `;
+            }
+            
+            feedback.classList.remove('hidden');
+            updateGothamStats();
+            
+            // Reveal next card after 4 seconds
+            setTimeout(() => {
+                revealNextCard();
+            }, 4000);
+        }
+
+        // Load Gotham discussion
+        function loadGothamDiscussion() {
+            const container = document.getElementById('discussionQuestions');
+            
+            discussionQuestions.forEach((item, index) => {
+                setTimeout(() => {
+                    const questionDiv = document.createElement('div');
+                    questionDiv.className = 'exercise-card card-reveal';
+                    questionDiv.innerHTML = `
+                        <div class="text-center mb-8">
+                            <div class="text-8xl mb-6">${item.icon}</div>
+                            <h3 class="text-2xl font-semibold mb-6 text-red-400">Gotham Discussion ${index + 1}</h3>
+                            <p class="text-xl mb-8 text-gray-200">${item.question}</p>
+                        </div>
+                        
+                        <div class="bg-black/40 rounded-2xl p-8 border border-gray-700">
+                            <p class="text-lg text-gray-400 mb-4">🗣️ <strong>Speaking Starter:</strong></p>
+                            <p class="text-xl text-gray-100 italic">"${item.starter}"</p>
+                        </div>
+                        
+                        <div class="mt-8 text-center">
+                            <p class="text-lg text-blue-400">👥 Perfect for deep classroom discussions!</p>
+                        </div>
+                    `;
+                    
+                    container.appendChild(questionDiv);
+                    
+                    setTimeout(() => {
+                        questionDiv.classList.add('revealed');
+                    }, 400);
+                }, index * 1200);
+            });
+        }
+
+        // Update Gotham Statistics
+        function updateGothamStats() {
+            document.getElementById('totalScore').textContent = gameState.score.toLocaleString();
+            document.getElementById('correctAnswers').textContent = gameState.correct;
+            document.getElementById('currentStreak').textContent = gameState.streak;
+            
+            // Update Batman level
+            if (gameState.score >= 3000) gameState.level = 'Dark Knight';
+            else if (gameState.score >= 2000) gameState.level = 'Vigilante';
+            else if (gameState.score >= 1200) gameState.level = 'Detective';
+            else if (gameState.score >= 600) gameState.level = 'Guardian';
+            
+            document.getElementById('currentLevel').textContent = gameState.level;
+        }
+
+        // Rotate Batman quotes
+        function rotateBatmanQuotes() {
+            let currentQuote = 0;
+            setInterval(() => {
+                document.getElementById('batmanQuote').textContent = `"${batmanQuotes[currentQuote]}"`;
+                currentQuote = (currentQuote + 1) % batmanQuotes.length;
+            }, 15000);
+        }
+
+        // Initialize on load
+        window.onload = initDashboard;
+    </script>
+</body>
+</html>
